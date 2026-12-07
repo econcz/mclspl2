@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.0] – 2026-12-07
+
+Version 1.0.0 republished under a new number for MATLAB Central File Exchange, which does not accept a version twice. The code and the results are unchanged.
+
+### Changed
+
+- The version references in the help text, README and test headers name 1.1.0.
+- The GNU Octave package is published as mclspl2-1.1.0.tar.gz.
+
+
 ## [1.0.0] – 2026-12-06
 
 The first release: the MATLAB implementation of the CLSP methodology of rclsp 3.1.0 and pyclsp 5.1.0 at α = 1, without toolboxes (also GNU Octave, tested with 11.3), after Stata's clspl2 2.1.0; the full version for every α is mclsp (Stata's clsp). This amended release replaces the earlier 1.0.0 (2026-11-28) and 1.0.1 (2026-12-02), which implemented the methodology of pyclsp 5.0.0/5.0.1 and rclsp 3.0.0/3.0.1; their behavior is cited below where 1.0.0 changes it. The preparation of version 1.0.0 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.
