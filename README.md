@@ -2,6 +2,8 @@
 
 [![View mclspl2 on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185404-mclspl2)
 
+![mclspl2: the solution nearest to the first estimate](resources/mclspl2.png)
+
 **Convex Least Squares Programming (CLSP)** is a two-step estimator for underdetermined, ill-posed or structurally constrained least-squares problems. It combines a pseudoinverse-based estimate with a convex-programming correction. mclspl2 implements the Ridge correction (α = 1) and solves it without toolboxes.
 
 All rows of the system, the constraint rows included, are fitted in least squares. Only bounds on the unknowns and the signs of the slack variables are enforced exactly (see [How CLSP Works](#how-clsp-works) and [Limitations](#limitations)).
@@ -10,7 +12,7 @@ The cutoff on small singular values (`'rcond'`), the condition-number diagnostic
 
 The package also provides numerical stability analysis and CLSP-specific diagnostics: partial R², normalized RMSE (NRMSE), Monte Carlo t-tests for the mean NRMSE and heuristic sensitivity bands based on condition numbers. All calculations use double precision.
 
-The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.2 of mclspl2 implements the methodology of version 5.1.0 of the Python package [pyclsp](https://github.com/econcz/pyclsp) and version 3.1.0 of the R package [rclsp](https://cran.r-project.org/package=rclsp) with Step 2 at α = 1 (Ridge), like Stata's `clspl2` 2.1.0. Every tolerance of a row or a variable is componentwise, in its own terms, so that small values next to large ones are estimated and checked in their own scale.
+The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.4 of mclspl2 implements the methodology of version 5.1.0 of the Python package [pyclsp](https://github.com/econcz/pyclsp) and version 3.1.0 of the R package [rclsp](https://cran.r-project.org/package=rclsp) with Step 2 at α = 1 (Ridge), like Stata's `clspl2` 2.1.0. Every tolerance of a row or a variable is componentwise, in its own terms, so that small values next to large ones are estimated and checked in their own scale.
 
 mclspl2 requires no toolboxes, and it also runs in GNU Octave (tested with 11.3; Octave 7 is not supported, see [MATLAB-Specific Differences](#matlab-specific-differences)). The full version (every α, Optimization Toolbox) is [mclsp](https://github.com/econcz/mclsp), like Stata's `clsp`. The [MATLAB-specific differences](#matlab-specific-differences) are listed below. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -34,13 +36,13 @@ mclspl2 requires no toolboxes, and it also runs in GNU Octave (tested with 11.3;
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [MATLAB-Specific Differences](#matlab-specific-differences)
-- [What's New in 1.1.2](#whats-new-in-112)
+- [What's New in 1.1.4](#whats-new-in-114)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [Bibliography](#bibliography) · [License](#license)
 
 ## Installation
 
-In MATLAB, install mclspl2 from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185404-mclspl2) (Add-Ons › Get Add-Ons) or by opening `mclspl2.mltbx` from the [latest release](https://github.com/econcz/mclspl2/releases/latest). The conda channel ilyabolotov has the package `matlab-mclspl2` (`conda install -c ilyabolotov matlab-mclspl2`). In GNU Octave, run `pkg install https://github.com/econcz/mclspl2/releases/download/v1.1.2/mclspl2-1.1.2.tar.gz` and `pkg load mclspl2`.
+In MATLAB, install mclspl2 from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185404-mclspl2) (Add-Ons › Get Add-Ons) or by opening `mclspl2.mltbx` from the [latest release](https://github.com/econcz/mclspl2/releases/latest). The conda channel ilyabolotov has the package `matlab-mclspl2` (`conda install -c ilyabolotov matlab-mclspl2`). In GNU Octave, run `pkg install https://github.com/econcz/mclspl2/releases/download/v1.1.4/mclspl2-1.1.4.tar.gz` and `pkg load mclspl2`.
 
 To use a copy of the source instead, add the folder to the path:
 
@@ -1167,7 +1169,7 @@ With sd(`b`) = 0, i.e. all entries of `b` (of `b`_M for R² and the partial NRMS
 
 ## MATLAB-Specific Differences
 
-mclspl2 1.1.2 follows rclsp 3.1.0 and pyclsp 5.1.0 at α = 1 in its algorithm, defaults, statuses, warnings and errors. The differences are:
+mclspl2 1.1.4 follows rclsp 3.1.0 and pyclsp 5.1.0 at α = 1 in its algorithm, defaults, statuses, warnings and errors. The differences are:
 
 - **α = 1 only.** Step 2 is the minimum-norm (Ridge) correction. There is no Lasso or Elastic Net and no `cv_alpha` (they need a convex solver; see mclsp, CLSPModels.jl, pyclsp or rclsp); `'alpha'` must be empty or 1.
 - **Step 2 solver.** The program is solved exactly by a dual semismooth Newton method (`status.solver` = *'dual Newton (MATLAB)'*) instead of OSQP with a Clarabel retry, in the same correction from zhat, twice (exact and relaxed bounds, the counterpart of OSQP's tolerance) and verified, polished and checked as in rclsp; `status.final` is *'optimal'* or, for an exit at ‖F‖ ≤ 10⁻⁶ that passes the verification, *'optimal_inaccurate'*. There are no solver retries, so `status.retry` is always empty, and no solver options (rclsp's `solver_args`, pyclsp's `solver_kwargs`), which the diagnostic refits would reuse.
@@ -1195,7 +1197,9 @@ addpath('path/to/mclspl2/tests'); test_mclspl2
 | Ill-conditioned | 1 | 1 | σ_min/σ_max ≈ 3·10⁻¹² with z ≈ 4·10¹⁰: rclsp, pyclsp and CLSPModels.jl disagree with each other as well; mclspl2 and Stata's `clspl2` agree with each other at a lower objective (see *Solver paths with nearly dependent columns* in [Limitations](#limitations)) |
 | Non-unique zhat | 0 | 1 | two equal columns with `'final', false`: zhat (a non-unique bounded least-squares minimizer, see *Which minimizer*) takes the other column, with the same fit |
 
-## What's New in 1.1.2
+## What's New in 1.1.4
+
+Version 1.1.4 has a new cover image, which is now stored in the repository (`resources/mclspl2.png`, with a small copy for GNU Octave in `doc/mclspl2.png`); the code and the results are unchanged. The notes of versions 1.1.2, 1.1.1, 1.1.0 and 1.0.0 follow.
 
 Version 1.1.2 republishes version 1.1.1 with the File Exchange metadata in the `.mltbx`: tags and a cover image; the code and the results are unchanged. The notes of versions 1.1.1, 1.1.0 and 1.0.0 follow.
 
@@ -1221,7 +1225,7 @@ Bolotov, I. (2025). CLSP: Linear Algebra Foundations of a Modular Two-Step Conve
 
 and the version of the package you used:
 
-mclspl2, version 1.1.2: A Modular Two-Step Convex Optimization Estimator for Ill-Posed Problems [MATLAB package]. [https://github.com/econcz/mclspl2](https://github.com/econcz/mclspl2)
+mclspl2, version 1.1.4: A Modular Two-Step Convex Optimization Estimator for Ill-Posed Problems [MATLAB package]. [https://github.com/econcz/mclspl2](https://github.com/econcz/mclspl2)
 
 ```bibtex
 @article{bolotov2025clsp,
@@ -1239,7 +1243,7 @@ mclspl2, version 1.1.2: A Modular Two-Step Convex Optimization Estimator for Ill
 @manual{mclspl2,
   title   = {mclspl2: A Modular Two-Step Convex Optimization Estimator for
              Ill-Posed Problems},
-  note    = {MATLAB package version 1.1.2},
+  note    = {MATLAB package version 1.1.4},
   url     = {https://github.com/econcz/mclspl2}
 }
 ```
